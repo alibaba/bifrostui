@@ -40,6 +40,14 @@ describe('convertHexToRGBA', () => {
     expect(convertHexToRGBA(hexCode, opacity)).toBe(expectedRGBA);
   });
 
+  test('should convert a 4-digit hex code with alpha to RGBA', () => {
+    expect(convertHexToRGBA('#abcd')).toBe('rgba(170,187,204,0.87)');
+  });
+
+  test('should convert an 8-digit hex code with alpha to RGBA', () => {
+    expect(convertHexToRGBA('#33669980')).toBe('rgba(51,102,153,0.5)');
+  });
+
   test('should handle opacity value greater than 1 and convert it to decimal', () => {
     const hexCode = '#336699';
     const opacity = 200;

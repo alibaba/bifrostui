@@ -8,8 +8,11 @@
 const convertHexToRGBA = (hexCode: string, opacity = 1) => {
   let hex = hexCode.replace('#', '');
 
-  if (hex.length === 3) {
-    hex = `${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}`;
+  if (hex.length === 3 || hex.length === 4) {
+    hex = hex
+      .split('')
+      .map((char) => `${char}${char}`)
+      .join('');
   }
 
   const r = parseInt(hex.substring(0, 2), 16);
@@ -20,6 +23,11 @@ const convertHexToRGBA = (hexCode: string, opacity = 1) => {
   /* Backward compatibility for whole number based opacity values. */
   if (opacity > 1 && opacity <= 100) {
     a = opacity / 100;
+  }
+
+  if (hex.length === 8) {
+    const hexAlpha = parseInt(hex.substring(6, 8), 16) / 255;
+    a = parseFloat((hexAlpha * a).toFixed(2));
   }
 
   return `rgba(${r},${g},${b},${a})`;
