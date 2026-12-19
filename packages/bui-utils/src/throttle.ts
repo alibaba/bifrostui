@@ -13,6 +13,8 @@ export default function throttle(
 
   let lastTime = 0;
   let timer = null;
+  let trailingArgs = null;
+  let trailingThis = null;
 
   // 2.事件触发时, 真正执行的函数
   /* eslint no-underscore-dangle: 0 */
@@ -27,6 +29,8 @@ export default function throttle(
       if (timer) {
         clearTimeout(timer);
         timer = null;
+        trailingArgs = null;
+        trailingThis = null;
       }
 
       // 2.3.真正触发函数
@@ -36,12 +40,21 @@ export default function throttle(
       return;
     }
 
-    if (trailing && !timer) {
-      timer = setTimeout(() => {
-        timer = null;
-        lastTime = !leading ? 0 : new Date().getTime();
-        fn.apply(this, args);
-      }, remainTime);
+    if (trailing) {
+      // Keep the latest call so the trailing run does not use stale arguments.
+      trailingArgs = args;
+      trailingThis = this;
+      if (!timer) {
+        timer = setTimeout(() => {
+          timer = null;
+          lastTime = !leading ? 0 : new Date().getTime();
+          const argsToUse = trailingArgs;
+          const thisToUse = trailingThis;
+          trailingArgs = null;
+          trailingThis = null;
+          fn.apply(thisToUse, argsToUse);
+        }, remainTime);
+      }
     }
   };
 
