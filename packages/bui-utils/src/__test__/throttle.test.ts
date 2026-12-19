@@ -115,4 +115,22 @@ describe('throttle', () => {
     throttledFn();
     expect(mockFn).toHaveBeenCalledTimes(2); // 函数再次执行
   });
+
+  it('should use the latest arguments for the trailing call', () => {
+    const throttledFn = throttle(mockFn, 300, {
+      leading: true,
+      trailing: true,
+    });
+
+    throttledFn('first');
+    jest.advanceTimersByTime(100);
+    throttledFn('stale');
+    jest.advanceTimersByTime(100);
+    throttledFn('latest');
+    expect(mockFn).toHaveBeenCalledTimes(1);
+
+    jest.advanceTimersByTime(100);
+    expect(mockFn).toHaveBeenCalledTimes(2);
+    expect(mockFn).toHaveBeenLastCalledWith('latest');
+  });
 });
