@@ -60,19 +60,21 @@ export const formatDate = (
   if (mode === 'single' && value) {
     defaultStartDate = isRange(value as Date, minDate, maxDate) ? value : null;
   } else if (mode === 'range') {
-    const { start, end } = generateRangeDate(value as Date[]);
+    let { start, end } = generateRangeDate(value as Date[]);
+
+    if (start && end && geteDateDiff(start, end) > 0) {
+      // 传入的开始日期晚于结束日期，纠正日期范围
+      const temp = start;
+      start = end;
+      end = temp;
+    }
+
     if (start) {
       defaultStartDate = isRange(start, minDate, maxDate) ? start : null;
     }
 
     if (end) {
       defaultEndDate = isRange(end, minDate, maxDate) ? end : null;
-    }
-
-    if (start && end && geteDateDiff(start, end) > 0) {
-      // 传入的开始日期晚于结束日期，纠正日期范围
-      defaultStartDate = end;
-      defaultEndDate = start;
     }
   }
 
