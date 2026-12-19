@@ -78,7 +78,7 @@ export const formatCountdown = (
           new RegExp(`${name}+`, 'g'),
           (match: string) => {
             const len = match.length;
-            vStr = val.toString().padStart(len, '0').slice(0, len);
+            vStr = val.toString().padStart(len, '0');
 
             return vStr;
           },
@@ -98,7 +98,7 @@ export const formatCountdown = (
     return match;
   });
 
-  const unitList = timeStr.match(/\D+/g);
+  const unitList = timeStr.match(/\D+/g) || [];
   timeList = timeList.map((item, i) => {
     item.unitText = unitList[i];
     return item;
